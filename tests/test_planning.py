@@ -123,3 +123,27 @@ def test_openai_cli_requires_explicit_consent(report, tmp_path, capsys):
     path.write_text(json.dumps(report))
     assert main(['plan', str(path), '--finding', '0', '--openai', '--model-name', 'test']) == 2
     assert capsys.readouterr().out == ''
+
+def test_ollama_local_request_and_response(report, monkeypatch):
+    from quantumshift.model import OllamaProvider
+    import io
+    captured = {}
+    def fake_open(request, timeout):
+        captured['url'] = request.full_url
+        captured['payload'] = json.loads(request.data)
+        content = json.dumps({'suggestions': ['Verify the peer and stored keys.']})
+        return io.BytesIO(json.dumps({'done': True, 'message': {'content': content}}).encode())
+    monkeypatch.setattr('urllib.request.urlopen', fake_open)
+    plan = build_plan(report, 0, OllamaProvider('test'), 'ollama', 'test')
+    assert captured['url'] == 'http://127.0.0.1:11434/api/chat'
+    request = json.loads(captured['payload']['messages'][1]['content'])
+    assert 'evidence' not in request['finding']
+    assert plan['model']['suggestions'] == ['Verify the peer and stored keys.']
+    assert plan['model']['status'] == 'unverified'
+
+def test_ollama_rejects_invalid_output(report, monkeypatch):
+    from quantumshift.model import OllamaProvider
+    import io
+    monkeypatch.setattr('urllib.request.urlopen', lambda *a, **kw: io.BytesIO(b'{"done":true,"message":{"content":"no"}}'))
+    with pytest.raises(ModelError):
+        build_plan(report, 0, OllamaProvider('test'), 'ollama', 'test')

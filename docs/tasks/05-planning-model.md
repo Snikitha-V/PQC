@@ -22,3 +22,7 @@ The executable receives one JSON request on stdin and returns a JSON object with
 ## OpenAI adapter
 
 `--openai --model-name MODEL --allow-model-data` uses the OpenAI Responses API with `OPENAI_API_KEY` and structured JSON output. It sends only the selected metadata unless `--include-evidence` is supplied; `store` is false. Authentication, network, API quota, model availability and response errors are reported without exposing the key or partial plans. The API may incur charges. Offline tests simulate the HTTP response; a live result must be recorded separately.
+
+## Local Ollama adapter
+
+`--ollama --model-name MODEL --allow-model-data` connects to the Ollama server on loopback. It sends selected finding metadata; `--include-evidence` also sends the source line. Choose a locally installed model, not a cloud-backed model, when local-only processing is required. Model output is unverified. See the local experiment for quality limitations.

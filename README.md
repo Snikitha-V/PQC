@@ -44,6 +44,16 @@ quantumshift plan /tmp/quantumshift-scan.json --finding 0 --openai --model-name 
 
 This invokes the OpenAI Responses API and may incur API charges. The API key is read from the environment and is not written to the plan. The request sets `store: false`; provider data-handling policies may still apply. The selected path, line, rule and algorithm metadata are sent; the source line is sent only with `--include-evidence`. Model responses are unverified and are not security approval. A ChatGPT login alone is not an API key. Choose a model available to your API account.
 
+### Local Ollama model
+
+With Ollama running and a model installed, select it explicitly:
+
+```sh
+quantumshift plan /tmp/quantumshift-scan.json --finding 0 --ollama --model-name llama3.1:latest --allow-model-data --include-evidence --format json
+```
+
+The client connects to `127.0.0.1:11434`; the selected model must be local if local-only handling is required. `--include-evidence` is optional. This uses pretrained weights; it does not train or fine-tune them. See the [local-model experiment](docs/evaluations/ollama-planning-pyca.md).
+
 ## Current limitations
 
 Only the seven Python AST rules in PRD section 10 are supported. This is not full cryptographic discovery: dynamically loaded keys, wrappers, cross-function flows, other languages, infrastructure and dependency behavior are outside coverage. This initial scanner does not perform control-flow analysis and may miss or misclassify cases involving conditional execution or shadowing. Findings require human review. A clean scan does not mean the repository is quantum-safe, and no migration, model accuracy measurement or benchmark score has been produced.
