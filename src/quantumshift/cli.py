@@ -4,7 +4,8 @@ import sys
 from pathlib import Path
 from .discovery import scan
 from .report import to_json, to_text
-from .planning import build_plan, PlanError
+from .planning import build_plan, PlanError, selected_finding
+from .context import source_context
 from .model import CommandProvider, MockProvider, ModelError, OpenAIProvider, OllamaProvider
 
 def positive_int(value):
@@ -35,10 +36,14 @@ def main(argv=None):
     plan_parser.add_argument('--model-name', help='provider model identifier')
     plan_parser.add_argument('--allow-model-data', action='store_true', help='allow selected finding metadata to be sent to the configured command')
     plan_parser.add_argument('--include-evidence', action='store_true', help='include the selected source line in model context')
+    plan_parser.add_argument('--source-root', help='opt in to bounded source context from this scanned directory')
     args = parser.parse_args(argv)
     if args.command == 'plan':
         if (args.model_command or args.openai or args.ollama) and (not args.allow_model_data or not args.model_name):
             print('error: model provider requires --allow-model-data and --model-name', file=sys.stderr)
+            return 2
+        if args.source_root and not (args.model_command or args.mock_model or args.openai or args.ollama):
+            print('error: --source-root requires a model', file=sys.stderr)
             return 2
         if args.include_evidence and not (args.model_command or args.mock_model or args.openai or args.ollama):
             print('error: --include-evidence requires a model', file=sys.stderr)
@@ -50,8 +55,9 @@ def main(argv=None):
             with Path(args.report).open(encoding='utf-8') as file:
                 report = json.load(file)
             provider = OllamaProvider(args.model_name) if args.ollama else OpenAIProvider(args.model_name) if args.openai else CommandProvider(args.model_command) if args.model_command else MockProvider() if args.mock_model else None
+            excerpt = source_context(args.source_root, selected_finding(report, args.finding)) if args.source_root else None
             plan = build_plan(report, args.finding, provider, 'ollama' if args.ollama else 'openai' if args.openai else 'command' if args.model_command else 'mock' if args.mock_model else None,
-                              args.model_name if (args.openai or args.ollama or args.model_command) else 'mock-v1' if args.mock_model else None, args.include_evidence)
+                              args.model_name if (args.openai or args.ollama or args.model_command) else 'mock-v1' if args.mock_model else None, args.include_evidence, excerpt)
             sys.stdout.write(to_json(plan) if args.format == 'json' else plan_text(plan))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError, PlanError, ValueError):
             print('error: invalid report, finding, or model configuration', file=sys.stderr)

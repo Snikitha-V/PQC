@@ -147,3 +147,43 @@ def test_ollama_rejects_invalid_output(report, monkeypatch):
     monkeypatch.setattr('urllib.request.urlopen', lambda *a, **kw: io.BytesIO(b'{"done":true,"message":{"content":"no"}}'))
     with pytest.raises(ModelError):
         build_plan(report, 0, OllamaProvider('test'), 'ollama', 'test')
+
+def test_bounded_context_and_stale_or_traversal(tmp_path):
+    from quantumshift.context import source_context
+    from quantumshift.planning import PlanError
+    file = tmp_path / 'sample.py'
+    file.write_text('a = 1\nkey = rsa.generate_private_key()\nz = 3\n')
+    finding = {'path': 'sample.py', 'line': 2, 'evidence': 'key = rsa.generate_private_key()'}
+    context = source_context(tmp_path, finding, radius=1)
+    assert context['start_line'] == 1 and context['end_line'] == 3
+    assert '1: a = 1' in context['text']
+    for path in ('../secret.py', '/etc/passwd'):
+        with pytest.raises(PlanError):
+            source_context(tmp_path, dict(finding, path=path))
+    file.write_text('changed\n')
+    with pytest.raises(PlanError):
+        source_context(tmp_path, finding)
+
+def test_source_context_opt_in(report, tmp_path, capsys):
+    path = tmp_path / 'report.json'
+    path.write_text(json.dumps(report))
+    assert main(['plan', str(path), '--finding', '0', '--source-root', str(FIXTURES)]) == 2
+    assert capsys.readouterr().out == ''
+    assert main(['plan', str(path), '--finding', '0', '--source-root', str(FIXTURES), '--mock-model', '--format', 'json']) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan['model']['source_context_included'] is True
+    assert 'text' not in plan['model']
+
+def test_context_rejects_symlink_and_oversize(tmp_path):
+    from quantumshift.context import source_context
+    from quantumshift.planning import PlanError
+    outside = tmp_path / 'outside.py'
+    outside.write_text('value = 1\n')
+    root = tmp_path / 'root'
+    root.mkdir()
+    (root / 'link.py').symlink_to(outside)
+    with pytest.raises(PlanError):
+        source_context(root, {'path': 'link.py', 'line': 1, 'evidence': 'value = 1'})
+    (root / 'big.py').write_text('value = 1\n' + 'x' * 1048576)
+    with pytest.raises(PlanError):
+        source_context(root, {'path': 'big.py', 'line': 1, 'evidence': 'value = 1'})

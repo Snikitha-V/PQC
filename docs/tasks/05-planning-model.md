@@ -26,3 +26,7 @@ The executable receives one JSON request on stdin and returns a JSON object with
 ## Local Ollama adapter
 
 `--ollama --model-name MODEL --allow-model-data` connects to the Ollama server on loopback. It sends selected finding metadata; `--include-evidence` also sends the source line. Choose a locally installed model, not a cloud-backed model, when local-only processing is required. Model output is unverified. See the local experiment for quality limitations.
+
+## Bounded source context
+
+`--source-root PATH` optionally supplies the selected finding’s surrounding source lines to the selected model provider. The root must be the scanned directory; paths are relative, symlinks are rejected, files are size-bounded and the scanned line must match. Context is limited to 8 KiB and 12 surrounding lines. Source may contain secrets: this flag explicitly sends it to the selected provider; model instructions treat the text as untrusted. Do not assume these checks defeat concurrent filesystem changes.

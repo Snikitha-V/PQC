@@ -52,10 +52,12 @@ With Ollama running and a model installed, select it explicitly:
 quantumshift plan /tmp/quantumshift-scan.json --finding 0 --ollama --model-name llama3.1:latest --allow-model-data --include-evidence --format json
 ```
 
-The client connects to `127.0.0.1:11434`; the selected model must be local if local-only handling is required. `--include-evidence` is optional. This uses pretrained weights; it does not train or fine-tune them. See the [local-model experiment](docs/evaluations/ollama-planning-pyca.md).
+Add `--source-root /path/to/scanned/repo` to include up to 12 surrounding lines on each side (maximum 8 KiB) in the model request. Use it only for code you are willing to share with the selected provider; paths and source lines can contain secrets. The scanner finding must still match the file.
+
+The client connects to `127.0.0.1:11434`; the selected model must be local if local-only handling is required. `--include-evidence` is optional. This Ollama command uses pretrained weights. A separate [MLX fine-tuning smoke experiment](docs/evaluations/finetune-smoke.md) is available; its adapter did not produce useful migration guidance. See the [local-model experiment](docs/evaluations/ollama-planning-pyca.md).
 
 ## Current limitations
 
-Only the seven Python AST rules in PRD section 10 are supported. This is not full cryptographic discovery: dynamically loaded keys, wrappers, cross-function flows, other languages, infrastructure and dependency behavior are outside coverage. This initial scanner does not perform control-flow analysis and may miss or misclassify cases involving conditional execution or shadowing. Findings require human review. A clean scan does not mean the repository is quantum-safe, and no migration, model accuracy measurement or benchmark score has been produced.
+Only the seven Python AST rules in PRD section 10 are supported. This is not full cryptographic discovery: dynamically loaded keys, wrappers, cross-function flows, other languages, infrastructure and dependency behavior are outside coverage. This initial scanner does not perform control-flow analysis and may miss or misclassify cases involving conditional execution or shadowing. Findings require human review. A clean scan does not mean the repository is quantum-safe, and no reliable migration, model accuracy measurement or benchmark score has been produced.
 
 # PQC
