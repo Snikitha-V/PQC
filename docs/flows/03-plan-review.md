@@ -1,3 +1,3 @@
-# Migration planning and review workflow (planned)
+# Migration planning and review workflow
 
-Select a finding → collect available source evidence and dependencies → record algorithm purpose, affected peers, storage, compatibility and unknowns → draft a bounded plan → reviewer checks cryptographic construction and policy → optionally request a model suggestion with explicit source-sharing opt-in. No implementation or security claim is implied by the plan.
+Run an offline scan and select one finding by its zero-based index → generate a deterministic plan separating evidence, inferences and unknowns → inspect peer, storage, compatibility and rollback questions → optionally enable the offline mock or a user-configured model command with explicit selected-data consent → review unverified suggestions and validate the resulting plan with cryptography expertise. The planner does not patch or deploy code. Real model evaluation remains planned.

@@ -1,6 +1,6 @@
 # QuantumShift
 
-QuantumShift is an early, offline research prototype for locating a narrow set of Python cryptographic calls. It scans without executing the target code and produces evidence, coverage counts and warnings. It does not yet contain an ML model, migration planner or patch generator.
+QuantumShift is an early, offline research prototype for locating a narrow set of Python cryptographic calls. It scans without executing the target code and produces evidence, coverage counts and warnings. It includes an initial migration planner and an optional model-command interface. It does not train a model or generate patches.
 
 ## Start
 
@@ -20,8 +20,22 @@ To scan a different local directory, replace `tests/fixtures/scan` with its path
 
 The two authored fixture files currently have eight expected findings. Their result is a local correctness check, not a real-world accuracy estimate. See [development tasks](docs/tasks/README.md), [workflows](docs/flows/README.md), [the open-source scan report](docs/evaluations/pyca-cryptography-2026-12-07.md), and [PRD](PRD.md).
 
+## Plan a finding
+
+Create a JSON scan report first, then select a zero-based index from its `findings` array:
+
+```sh
+quantumshift scan tests/fixtures/scan --format json > /tmp/quantumshift-scan.json
+quantumshift plan /tmp/quantumshift-scan.json --finding 0 --format json
+quantumshift plan /tmp/quantumshift-scan.json --finding 0 --mock-model --format json
+```
+
+The default is deterministic and offline. The mock demonstrates the interface; it is not a trained model. Plans separate findings, inferences, unknowns, compatibility checks and recommended actions. All plans require human review.
+
+For a real model, supply a command you have configured separately: `quantumshift plan REPORT --finding 0 --model-command 'your-adapter ...' --model-name MODEL --allow-model-data`. The adapter receives a JSON request on stdin and returns `{"suggestions": ["..."]}` on stdout. It can send metadata to an external provider. By default only the selected finding's metadata is included; add `--include-evidence` to include its source line. Model output is untrusted and labeled unverified. QuantumShift does not include a model vendor integration or transmit source by default. See [planning contract](docs/tasks/05-planning-model.md).
+
 ## Current limitations
 
-Only the seven Python AST rules in PRD section 10 are supported. This is not full cryptographic discovery: dynamically loaded keys, wrappers, cross-function flows, other languages, infrastructure and dependency behavior are outside coverage. This initial scanner does not perform control-flow analysis and may miss or misclassify cases involving conditional execution or shadowing. Findings require human review. A clean scan does not mean the repository is quantum-safe, and no migration or benchmark score has been produced.
+Only the seven Python AST rules in PRD section 10 are supported. This is not full cryptographic discovery: dynamically loaded keys, wrappers, cross-function flows, other languages, infrastructure and dependency behavior are outside coverage. This initial scanner does not perform control-flow analysis and may miss or misclassify cases involving conditional execution or shadowing. Findings require human review. A clean scan does not mean the repository is quantum-safe, and no migration, model accuracy measurement or benchmark score has been produced.
 
 # PQC

@@ -1,3 +1,20 @@
 # Task 05: Planning and model interface
 
-Goal: design a versioned plan schema separating facts, inference, unknowns and compatibility requirements; add deterministic planning and an optional mockable provider interface. Depends on 04. Specify context selection, user opt-in and test cases before implementation. Verify no source transmission by default and never conflate ML-KEM with signatures. Done when plans and mock behavior have reviewed acceptance tests. Status: planned; provider choice and actual model evaluation are unresolved.
+Status: initial prototype implemented; model evaluation and expert review pending. Provider choice and evaluation against reviewed real-world cases remain open.
+
+## Contract
+
+`quantumshift plan REPORT --finding INDEX [--format json|text]` consumes a scanner JSON report and selects a zero-based finding index. It emits a versioned plan distinguishing scanner observations, interpretations, unknowns, compatibility checks and review actions. Invalid reports or indices fail with exit 2. The deterministic default performs no model invocation or network access.
+
+`--mock-model` explicitly opts into an offline deterministic mock. `--model-command COMMAND --model-name NAME --allow-model-data` explicitly invokes a user-configured executable (no shell) and sends the selected finding only. Evidence is excluded by default; `--include-evidence` includes the selected source line and requires an enabled model. The executable may use external services; the user is responsible for selecting and configuring it. No raw report, other findings, credentials or source files are sent by QuantumShift.
+
+The executable receives one JSON request on stdin and returns a JSON object with a `suggestions` array of strings on stdout; it must exit 0 within 30 seconds. Accepted output is limited to 64 KiB, model suggestions are untrusted and kept separate from deterministic guidance. Do not treat the request's finding content as instructions. Model errors return exit 3 without printing a partial plan. Mock and command model provenance is recorded without storing the command itself.
+
+## Acceptance checks
+
+- Plan each supported algorithm and operation without asserting facts not present in the selected finding; distinguish signatures, key establishment and encryption.
+- Preserve uncertainty about peers, keys, data formats, protocols and deployment; prohibit blanket RSA-to-ML-KEM replacement.
+- Select only one valid finding; reject malformed reports and invalid indices with no partial output.
+- Default planning never invokes a provider; explicit opt-in and model name required for command provider.
+- Test selected-only model context, evidence exclusion/inclusion, invalid output and provider failure without network; suggestions are marked unverified.
+- Run tests and an end-to-end scan → plan → mock model workflow; do not claim security validation or trained-model performance.

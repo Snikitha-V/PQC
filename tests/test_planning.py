@@ -1,0 +1,86 @@
+import json
+import shlex
+import sys
+from pathlib import Path
+
+import pytest
+from quantumshift.cli import main
+from quantumshift.discovery import scan
+from quantumshift.model import ModelError
+from quantumshift.planning import PlanError, build_plan
+
+FIXTURES = Path(__file__).parent / 'fixtures' / 'scan'
+
+@pytest.fixture
+def report():
+    return scan(FIXTURES)
+
+def test_each_operation_has_specific_plan(report):
+    for index, finding in enumerate(report['findings']):
+        plan = build_plan(report, index)
+        assert plan['facts'][0]['rule_id'] == finding['rule_id']
+        assert plan['unknowns'] and plan['compatibility_checks'] and plan['model'] is None
+        if finding['operation'] in ('encrypt', 'decrypt'):
+            assert 'not a direct replacement' in plan['recommended_actions'][0]
+        if finding['operation'] in ('sign', 'verify'):
+            assert 'signature' in plan['recommended_actions'][0]
+        if finding['algorithm'] == 'X25519':
+            assert 'key establishment' in plan['recommended_actions'][0]
+
+def test_invalid_report_fails_before_model(report):
+    class Bomb:
+        def suggest(self, request):
+            raise AssertionError('provider called')
+    with pytest.raises(PlanError):
+        build_plan(report, -1, Bomb())
+    with pytest.raises(PlanError):
+        build_plan({'schema_version': '1.0', 'findings': [{'rule_id': 'bad'}]}, 0, Bomb())
+
+def test_selected_context_and_evidence_opt_in(report):
+    class Capture:
+        def suggest(self, request):
+            self.request = request
+            return ['Review compatibility']
+    provider = Capture()
+    plan = build_plan(report, 0, provider, 'test', 'test-model')
+    assert 'evidence' not in provider.request['finding']
+    assert 'findings' not in provider.request
+    assert provider.request['finding']['path'] == report['findings'][0]['path']
+    assert plan['model']['status'] == 'unverified'
+    build_plan(report, 0, provider, 'test', 'test-model', include_evidence=True)
+    assert provider.request['finding']['evidence'] == report['findings'][0]['evidence']
+
+def test_cli_mock_and_validation(report, tmp_path, capsys):
+    path = tmp_path / 'report.json'
+    path.write_text(json.dumps(report))
+    assert main(['plan', str(path), '--finding', '0', '--mock-model', '--format', 'json']) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result['model']['provider'] == 'mock'
+    assert result['model']['status'] == 'unverified'
+    assert main(['plan', str(path), '--finding', '0', '--model-command', 'anything']) == 2
+    assert capsys.readouterr().out == ''
+    assert main(['plan', str(path), '--finding', '100']) == 2
+    assert capsys.readouterr().out == ''
+
+def test_command_provider_end_to_end(report, tmp_path, capsys):
+    path = tmp_path / 'report.json'
+    path.write_text(json.dumps(report))
+    script = tmp_path / 'provider.py'
+    capture = tmp_path / 'request.json'
+    script.write_text('import json,sys\nfrom pathlib import Path\nr=json.load(sys.stdin)\nPath(sys.argv[1]).write_text(json.dumps(r))\nprint(json.dumps({"suggestions":["Check the peer"]}))\n')
+    command = shlex.join([sys.executable, str(script), str(capture)])
+    assert main(['plan', str(path), '--finding', '0', '--model-command', command, '--model-name', 'example', '--allow-model-data', '--format', 'json']) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result['model']['suggestions'] == ['Check the peer']
+    assert 'evidence' not in json.loads(capture.read_text())['finding']
+    assert main(['plan', str(path), '--finding', '0', '--model-command', command, '--model-name', 'example', '--allow-model-data', '--include-evidence', '--format', 'json']) == 0
+    capsys.readouterr()
+    assert 'evidence' in json.loads(capture.read_text())['finding']
+
+def test_bad_provider_does_not_print_plan(report, tmp_path, capsys):
+    path = tmp_path / 'report.json'
+    path.write_text(json.dumps(report))
+    command = shlex.join([sys.executable, '-c', 'print("not json")'])
+    assert main(['plan', str(path), '--finding', '0', '--model-command', command, '--model-name', 'test', '--allow-model-data']) == 3
+    captured = capsys.readouterr()
+    assert captured.out == '' and 'error' in captured.err
