@@ -84,3 +84,42 @@ def test_bad_provider_does_not_print_plan(report, tmp_path, capsys):
     assert main(['plan', str(path), '--finding', '0', '--model-command', command, '--model-name', 'test', '--allow-model-data']) == 3
     captured = capsys.readouterr()
     assert captured.out == '' and 'error' in captured.err
+
+def test_openai_provider_request_and_response(report, monkeypatch):
+    from quantumshift.model import OpenAIProvider
+    import io
+    captured = {}
+    class Response(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *args): self.close()
+    def fake_open(request, timeout):
+        captured['payload'] = json.loads(request.data)
+        captured['headers'] = dict(request.header_items())
+        content = json.dumps({'suggestions': ['Check protocol and peer support.']})
+        return Response(json.dumps({'status': 'completed', 'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': content}]}]}).encode())
+    monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
+    monkeypatch.setattr('urllib.request.urlopen', fake_open)
+    plan = build_plan(report, 0, OpenAIProvider('test-model'), 'openai', 'test-model')
+    payload = captured['payload']
+    assert payload['store'] is False and payload['model'] == 'test-model'
+    assert 'evidence' not in json.loads(payload['input'])['finding']
+    assert plan['model']['status'] == 'unverified'
+    assert plan['model']['suggestions'] == ['Check protocol and peer support.']
+    assert 'test-key' not in json.dumps(plan)
+
+def test_openai_missing_key_and_bad_response(report, monkeypatch):
+    from quantumshift.model import OpenAIProvider
+    import io
+    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
+    with pytest.raises(ModelError, match='not configured'):
+        build_plan(report, 0, OpenAIProvider('test'), 'openai', 'test')
+    monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
+    monkeypatch.setattr('urllib.request.urlopen', lambda *args, **kwargs: io.BytesIO(b'{"status":"incomplete","output":[]}'))
+    with pytest.raises(ModelError):
+        build_plan(report, 0, OpenAIProvider('test'), 'openai', 'test')
+
+def test_openai_cli_requires_explicit_consent(report, tmp_path, capsys):
+    path = tmp_path / 'report.json'
+    path.write_text(json.dumps(report))
+    assert main(['plan', str(path), '--finding', '0', '--openai', '--model-name', 'test']) == 2
+    assert capsys.readouterr().out == ''

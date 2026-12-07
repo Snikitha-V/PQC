@@ -32,7 +32,17 @@ quantumshift plan /tmp/quantumshift-scan.json --finding 0 --mock-model --format 
 
 The default is deterministic and offline. The mock demonstrates the interface; it is not a trained model. Plans separate findings, inferences, unknowns, compatibility checks and recommended actions. All plans require human review.
 
-For a real model, supply a command you have configured separately: `quantumshift plan REPORT --finding 0 --model-command 'your-adapter ...' --model-name MODEL --allow-model-data`. The adapter receives a JSON request on stdin and returns `{"suggestions": ["..."]}` on stdout. It can send metadata to an external provider. By default only the selected finding's metadata is included; add `--include-evidence` to include its source line. Model output is untrusted and labeled unverified. QuantumShift does not include a model vendor integration or transmit source by default. See [planning contract](docs/tasks/05-planning-model.md).
+For a real model, supply a command you have configured separately: `quantumshift plan REPORT --finding 0 --model-command 'your-adapter ...' --model-name MODEL --allow-model-data`. The adapter receives a JSON request on stdin and returns `{"suggestions": ["..."]}` on stdout. It can send metadata to an external provider. By default only the selected finding's metadata is included; add `--include-evidence` to include its source line. Model output is untrusted and labeled unverified. QuantumShift also supports the OpenAI Responses API directly, as described below. It does not transmit source by default. See [planning contract](docs/tasks/05-planning-model.md).
+
+### OpenAI model integration
+
+Set `OPENAI_API_KEY` in the environment securely, then opt in to sending the selected finding metadata:
+
+```sh
+quantumshift plan /tmp/quantumshift-scan.json --finding 0 --openai --model-name gpt-4.1-mini --allow-model-data --format json
+```
+
+This invokes the OpenAI Responses API and may incur API charges. The API key is read from the environment and is not written to the plan. The request sets `store: false`; provider data-handling policies may still apply. The selected path, line, rule and algorithm metadata are sent; the source line is sent only with `--include-evidence`. Model responses are unverified and are not security approval. A ChatGPT login alone is not an API key. Choose a model available to your API account.
 
 ## Current limitations
 

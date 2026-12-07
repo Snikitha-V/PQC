@@ -5,7 +5,7 @@ from pathlib import Path
 from .discovery import scan
 from .report import to_json, to_text
 from .planning import build_plan, PlanError
-from .model import CommandProvider, MockProvider, ModelError
+from .model import CommandProvider, MockProvider, ModelError, OpenAIProvider
 
 def positive_int(value):
     try:
@@ -30,26 +30,27 @@ def main(argv=None):
     providers = plan_parser.add_mutually_exclusive_group()
     providers.add_argument('--mock-model', action='store_true', help='use the offline mock')
     providers.add_argument('--model-command', help='user-configured provider executable and arguments')
+    providers.add_argument('--openai', action='store_true', help='use the OpenAI Responses API')
     plan_parser.add_argument('--model-name', help='provider model identifier')
     plan_parser.add_argument('--allow-model-data', action='store_true', help='allow selected finding metadata to be sent to the configured command')
     plan_parser.add_argument('--include-evidence', action='store_true', help='include the selected source line in model context')
     args = parser.parse_args(argv)
     if args.command == 'plan':
-        if args.model_command and (not args.allow_model_data or not args.model_name):
-            print('error: --model-command requires --allow-model-data and --model-name', file=sys.stderr)
+        if (args.model_command or args.openai) and (not args.allow_model_data or not args.model_name):
+            print('error: model provider requires --allow-model-data and --model-name', file=sys.stderr)
             return 2
-        if args.include_evidence and not (args.model_command or args.mock_model):
+        if args.include_evidence and not (args.model_command or args.mock_model or args.openai):
             print('error: --include-evidence requires a model', file=sys.stderr)
             return 2
-        if not args.model_command and (args.model_name or args.allow_model_data):
-            print('error: --model-name and --allow-model-data require --model-command', file=sys.stderr)
+        if not (args.model_command or args.openai) and (args.model_name or args.allow_model_data):
+            print('error: --model-name and --allow-model-data require a real provider', file=sys.stderr)
             return 2
         try:
             with Path(args.report).open(encoding='utf-8') as file:
                 report = json.load(file)
-            provider = CommandProvider(args.model_command) if args.model_command else MockProvider() if args.mock_model else None
-            plan = build_plan(report, args.finding, provider, 'command' if args.model_command else 'mock' if args.mock_model else None,
-                              args.model_name if args.model_command else 'mock-v1' if args.mock_model else None, args.include_evidence)
+            provider = OpenAIProvider(args.model_name) if args.openai else CommandProvider(args.model_command) if args.model_command else MockProvider() if args.mock_model else None
+            plan = build_plan(report, args.finding, provider, 'openai' if args.openai else 'command' if args.model_command else 'mock' if args.mock_model else None,
+                              args.model_name if (args.openai or args.model_command) else 'mock-v1' if args.mock_model else None, args.include_evidence)
             sys.stdout.write(to_json(plan) if args.format == 'json' else plan_text(plan))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError, PlanError, ValueError):
             print('error: invalid report, finding, or model configuration', file=sys.stderr)

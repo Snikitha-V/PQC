@@ -1,6 +1,6 @@
 # Task 05: Planning and model interface
 
-Status: initial prototype implemented; model evaluation and expert review pending. Provider choice and evaluation against reviewed real-world cases remain open.
+Status: initial prototype implemented; model evaluation and expert review pending. OpenAI Responses API support is implemented; live evaluation against reviewed real-world cases remains open.
 
 ## Contract
 
@@ -18,3 +18,7 @@ The executable receives one JSON request on stdin and returns a JSON object with
 - Default planning never invokes a provider; explicit opt-in and model name required for command provider.
 - Test selected-only model context, evidence exclusion/inclusion, invalid output and provider failure without network; suggestions are marked unverified.
 - Run tests and an end-to-end scan → plan → mock model workflow; do not claim security validation or trained-model performance.
+
+## OpenAI adapter
+
+`--openai --model-name MODEL --allow-model-data` uses the OpenAI Responses API with `OPENAI_API_KEY` and structured JSON output. It sends only the selected metadata unless `--include-evidence` is supplied; `store` is false. Authentication, network, API quota, model availability and response errors are reported without exposing the key or partial plans. The API may incur charges. Offline tests simulate the HTTP response; a live result must be recorded separately.
