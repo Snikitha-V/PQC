@@ -1,0 +1,13 @@
+{
+  "cases": ["positive.py", "negative.py"],
+  "findings": [
+    {"path":"positive.py", "line":4, "rule_id":"PY-RSA-KEYGEN"},
+    {"path":"positive.py", "line":5, "rule_id":"PY-RSA-SIGN"},
+    {"path":"positive.py", "line":6, "rule_id":"PY-RSA-DECRYPT"},
+    {"path":"positive.py", "line":8, "rule_id":"PY-RSA-VERIFY"},
+    {"path":"positive.py", "line":9, "rule_id":"PY-RSA-ENCRYPT"},
+    {"path":"positive.py", "line":10, "rule_id":"PY-X25519-KEYGEN"},
+    {"path":"positive.py", "line":11, "rule_id":"PY-X25519-EXCHANGE"},
+    {"path":"negative.py", "line":5, "rule_id":"PY-RSA-KEYGEN"}
+  ]
+}
