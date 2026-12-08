@@ -1,0 +1,143 @@
+[
+  {
+    "sha": "b26db85a9b44e532a0167333ce34743b6886e22c",
+    "pr": 421,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/421",
+    "status": "approved_head",
+    "reviewed_head": "a471d154011a8b073509b0663614b319b424af41",
+    "merged_at": "2026-11-17T17:13:23Z",
+    "approvals": 1
+  },
+  {
+    "sha": "eaff2ec3bee02794c5c1bcf8b6a43a774174fff8",
+    "pr": 415,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/415",
+    "status": "not_proven",
+    "reason": "merged commit, independent approval, or approved head mismatch"
+  },
+  {
+    "sha": "07ddb6199e2ea9b1d1aa06e16ee4a2041331d1b9",
+    "pr": 414,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/414",
+    "status": "not_proven",
+    "reason": "merged commit, independent approval, or approved head mismatch"
+  },
+  {
+    "sha": "67490a6ffc8ea210beb5df37dc08c2caa4e27e3a",
+    "pr": 387,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/387",
+    "status": "approved_head",
+    "reviewed_head": "2b6fe04d4d7851e94acb6c21f0c3f36195b1798e",
+    "merged_at": "2026-10-31T21:30:39Z",
+    "approvals": 1
+  },
+  {
+    "sha": "cb6b8c8fbb4ac2e331dc9f881badaebc413bd396",
+    "pr": 394,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/394",
+    "status": "not_proven",
+    "reason": "merged commit, independent approval, or approved head mismatch"
+  },
+  {
+    "sha": "593d2884636260fbdd42bac2308e8a72b22c37c3",
+    "pr": 409,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/409",
+    "status": "not_proven",
+    "reason": "merged commit, independent approval, or approved head mismatch"
+  },
+  {
+    "sha": "415bfd11f05727f2657c8f1bed53eeae188a9bfb",
+    "pr": 386,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/386",
+    "status": "approved_head",
+    "reviewed_head": "1dd8d340238f7775ea5c88a13a16f7ec5a87c26d",
+    "merged_at": "2026-10-16T23:34:24Z",
+    "approvals": 1
+  },
+  {
+    "sha": "15a56d2decbf97ccc64c5ad59a026601182d1fa3",
+    "pr": 393,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/393",
+    "status": "approved_head",
+    "reviewed_head": "478488cdae45e5ebff342fc7ef32026d1c690b3c",
+    "merged_at": "2026-10-10T03:51:33Z",
+    "approvals": 1
+  },
+  {
+    "sha": "1a09f4fa9e3210db7696da492aa9085d9bc4a185",
+    "pr": 310,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/310",
+    "status": "not_proven",
+    "reason": "merged commit, independent approval, or approved head mismatch"
+  },
+  {
+    "sha": "b38d34e7c026e7902471cca33237267e1d2f8bcc",
+    "pr": 290,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/290",
+    "status": "not_proven",
+    "reason": "merged commit, independent approval, or approved head mismatch"
+  },
+  {
+    "sha": "584f5815a0dfa759a78d9f279d24113d97518bed",
+    "pr": 289,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/289",
+    "status": "unverified",
+    "reason": "API unavailable or incomplete"
+  },
+  {
+    "sha": "6764ec45f5f1c43911b6de3c95cce7306aa8f621",
+    "pr": 255,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/255",
+    "status": "unverified",
+    "reason": "API unavailable or incomplete"
+  },
+  {
+    "sha": "eb944d53e29c02cbe80a0b8dd1bad9f0b6ffddb3",
+    "pr": 234,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/234",
+    "status": "unverified",
+    "reason": "API unavailable or incomplete"
+  },
+  {
+    "sha": "dc9a4bcfffb9babcd806173d1b9e5a87c2e11428",
+    "pr": 232,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/232",
+    "status": "unverified",
+    "reason": "API unavailable or incomplete"
+  },
+  {
+    "sha": "ef6a700d4319fb02ebdd943900af4af1cd6c9338",
+    "pr": 231,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/231",
+    "status": "unverified",
+    "reason": "API unavailable or incomplete"
+  },
+  {
+    "sha": "38c5385e9fbe26d01468ed0f4086faf5184d81c0",
+    "pr": 226,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/226",
+    "status": "unverified",
+    "reason": "API unavailable or incomplete"
+  },
+  {
+    "sha": "96aeea7b727cc7fe36052e6e4a9f441c671a025b",
+    "pr": 225,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/225",
+    "status": "unverified",
+    "reason": "API unavailable or incomplete"
+  },
+  {
+    "sha": "69a5030791ac2521a93ee286b5e7d4bb692c7a20",
+    "pr": 223,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/223",
+    "status": "unverified",
+    "reason": "API unavailable or incomplete"
+  },
+  {
+    "sha": "8f6cb8db340357f908c66656288d912390252407",
+    "pr": 224,
+    "pr_url": "https://github.com/RustCrypto/KEMs/pull/224",
+    "status": "unverified",
+    "reason": "API unavailable or incomplete"
+  }
+]
