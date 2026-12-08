@@ -54,7 +54,7 @@ quantumshift plan /tmp/quantumshift-scan.json --finding 0 --ollama --model-name 
 
 Add `--source-root /path/to/scanned/repo` to include up to 12 surrounding lines on each side (maximum 8 KiB) in the model request. Use it only for code you are willing to share with the selected provider; paths and source lines can contain secrets. The scanner finding must still match the file.
 
-The client connects to `127.0.0.1:11434`; the selected model must be local if local-only handling is required. `--include-evidence` is optional. This Ollama command uses pretrained weights. Separate local LoRA experiments are documented for [small examples](docs/evaluations/finetune-smoke.md) and [real PQC-related code changes](docs/evaluations/real-changes-lora.md), and [PQC-Corpus](docs/evaluations/pqc-corpus-lora.md); none of the experimental adapters is reliable for migration. See the [local-model experiment](docs/evaluations/ollama-planning-pyca.md).
+The client connects to `127.0.0.1:11434`; the selected model must be local if local-only handling is required. `--include-evidence` is optional. This Ollama command uses pretrained weights. Separate local LoRA experiments are documented for [small examples](docs/evaluations/finetune-smoke.md) and [real PQC-related code changes](docs/evaluations/real-changes-lora.md), and [PQC-Corpus](docs/evaluations/pqc-corpus-lora.md), and [prompt masking](docs/evaluations/prompt-mask-ablation.md); none of the experimental adapters is reliable for migration. See the [local-model experiment](docs/evaluations/ollama-planning-pyca.md).
 
 ## Current limitations
 
